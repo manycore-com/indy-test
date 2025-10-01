@@ -144,5 +144,7 @@ public class IndyTestSuite {
         nestedConcatThenLambda();
         lambdaCallableConcat();
         lambdaRunnableConcatObject();
+        unaryOp();
+        unaryOp2();
     }
 }
