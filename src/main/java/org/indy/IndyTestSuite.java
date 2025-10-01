@@ -37,6 +37,7 @@ public class IndyTestSuite {
     static void lambdaPrimitiveSam() {
         IntUnaryOperator f = x -> x + 1;
         System.out.println(f.applyAsInt(7));
+
     }
 
     // 6. Serializable / intersection (altMetafactory)
@@ -110,8 +111,18 @@ public class IndyTestSuite {
         String msg = "Runnable obj=" + r; // triggers concat indy
         System.out.println(msg);
     }
+    // 5. Primitive SAM (IntUnaryOperator)
+    static void unaryOp() {
+        UnaryOperator<String> f = s -> s + " world";
+        System.out.println(f.apply("hello")); // hello world
 
+    }
+    static void unaryOp2() {
+        UnaryOperator<String> f = s -> s + " world" + 1;
+        String msg = "Greeting=" + f.apply("hello"); // triggers concat indy
+        System.out.println(msg); // hello world
 
+    }
     public static void main(String[] args) throws Exception {
         // Group 1: Lambdas
         lambdaNoCapture();
