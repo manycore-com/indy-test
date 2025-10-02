@@ -1,5 +1,8 @@
 package org.indy;
 
+import java.lang.invoke.*;
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Proxy;
 import java.util.concurrent.Callable;
 import java.util.function.*;
 
@@ -123,7 +126,60 @@ public class IndyTestSuite {
         System.out.println(msg); // hello world
 
     }
-    public static void main(String[] args) throws Exception {
+
+
+    /* ===================== Group 5: MethodHandle ===================== */
+
+    public static int addImpl(int a, int b) {
+        return a + b;
+    }
+
+    static void methodHandleDirectCall() throws Throwable {
+        MethodHandle addMH = MethodHandles.lookup().findStatic(
+                IndyTestSuite.class, "addImpl",
+                MethodType.methodType(int.class, int.class, int.class));
+
+        int result = (int) addMH.invokeExact(2, 3);
+        System.out.println("MethodHandle direct call: " + result); // 5
+    }
+
+    /* ===================== Group 6: Proxy ===================== */
+
+    interface Adder { int add(int a, int b); }
+
+    static void proxyWithMethodHandle() throws Throwable {
+        MethodHandle addMH = MethodHandles.lookup().findStatic(
+                IndyTestSuite.class, "addImpl",
+                MethodType.methodType(int.class, int.class, int.class));
+
+        InvocationHandler handler = (proxy, method, args) ->
+                (Integer) addMH.invokeExact((int) args[0], (int) args[1]);
+
+        Adder proxy = (Adder) Proxy.newProxyInstance(
+                IndyTestSuite.class.getClassLoader(),
+                new Class<?>[]{Adder.class},
+                handler);
+
+        System.out.println("Proxy add: " + proxy.add(2, 3)); // 5
+    }
+    // Example 2: Plain Proxy without MethodHandle
+    static void proxyPlain() {
+        InvocationHandler handler = (proxy, method, args) -> {
+            if ("add".equals(method.getName())) {
+                return (int) args[0] + (int) args[1]; // implement directly
+            }
+            throw new UnsupportedOperationException("Unknown method: " + method);
+        };
+
+        Adder proxy = (Adder) Proxy.newProxyInstance(
+                IndyTestSuite.class.getClassLoader(),
+                new Class<?>[]{Adder.class},
+                handler);
+
+        System.out.println("Proxy (plain) add: " + proxy.add(10, 20)); // 30
+    }
+
+    public static void main(String[] args) throws Throwable {
         // Group 1: Lambdas
         lambdaNoCapture();
         lambdaCaptureRefAndPrim();
@@ -146,5 +202,15 @@ public class IndyTestSuite {
         lambdaRunnableConcatObject();
         unaryOp();
         unaryOp2();
+
+        // Group 4: Dynamic Call Site
+        JRubyLike.runDemo();
+
+        // Group 5: MethodHandle
+        methodHandleDirectCall();
+
+        // Group 6: Proxy
+        proxyWithMethodHandle();
+        proxyPlain();
     }
 }
